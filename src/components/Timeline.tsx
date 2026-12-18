@@ -63,7 +63,7 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
     <div>
       {areas.length > 0 && (
         <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-1 -mx-1 px-1">
-          <Filter className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+          <Filter className="w-3.5 h-3.5 text-charcoal-light shrink-0" />
           <FilterChip label="All" active={filter === 'all'} onClick={() => setFilter('all')} />
           {areas.map((a) => (
             <FilterChip
@@ -78,28 +78,28 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
       )}
 
       {grouped.length === 0 ? (
-        <div className="text-center py-16 text-slate-500">
+        <div className="text-center py-16 text-charcoal-light bg-cream/60 rounded-2xl border border-dashed border-charcoal/15">
           <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-50" />
           <p className="text-sm">
             {reflections.length === 0
-              ? 'Your reflections will appear here. Write your first one above.'
+              ? 'Your reflections will appear here. Write your first one on the dashboard.'
               : 'No reflections match this filter yet.'}
           </p>
         </div>
       ) : (
         <div className="relative pl-6 space-y-8">
-          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-amber-400/50 via-white/10 to-transparent" />
+          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-terracotta/60 via-charcoal/10 to-transparent" />
           {grouped.map(([date, entries]) => (
             <div key={date}>
               <div className="relative flex items-center gap-2 mb-3">
-                <span className="absolute -left-6 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 ring-4 ring-slate-950" />
-                <span className="text-sm font-semibold text-white">
+                <span className="absolute -left-6 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-terracotta to-peach-deep ring-4 ring-ivory" />
+                <span className="text-sm font-semibold text-charcoal">
                   {relativeDay(date) === formatDate(date) ? (
                     formatDate(date)
                   ) : (
                     <>
                       {relativeDay(date)}{' '}
-                      <span className="font-normal text-slate-500">· {formatDate(date)}</span>
+                      <span className="font-normal text-charcoal-light">· {formatDate(date)}</span>
                     </>
                   )}
                 </span>
@@ -115,7 +115,7 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.97 }}
-                        className="group rounded-2xl border border-white/10 bg-white/5 p-4 hover:border-white/20 transition"
+                        className="group rounded-2xl border border-charcoal/10 bg-cream shadow-card p-4 hover:shadow-pop transition"
                       >
                         {editingId === r.id ? (
                           <div className="space-y-3">
@@ -123,19 +123,17 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
                               value={editText}
                               onChange={(e) => setEditText(e.target.value)}
                               rows={3}
-                              className="w-full resize-none rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400/60"
+                              className="w-full resize-none rounded-xl bg-ivory border border-charcoal/15 px-3 py-2 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/50"
                             />
                             {areas.length > 0 && (
                               <select
                                 value={editArea}
                                 onChange={(e) => setEditArea(e.target.value)}
-                                className="rounded-lg bg-white/5 border border-white/10 px-3 py-1.5 text-xs text-slate-300 focus:outline-none"
+                                className="rounded-lg bg-ivory border border-charcoal/15 px-3 py-1.5 text-xs text-charcoal-soft focus:outline-none"
                               >
-                                <option value="" className="bg-slate-900">
-                                  No specific area
-                                </option>
+                                <option value="">No specific area</option>
                                 {areas.map((a) => (
-                                  <option key={a.id} value={a.id} className="bg-slate-900">
+                                  <option key={a.id} value={a.id}>
                                     {a.name}
                                   </option>
                                 ))}
@@ -144,14 +142,14 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
                             <div className="flex gap-2 justify-end">
                               <button
                                 onClick={() => setEditingId(null)}
-                                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition"
+                                className="p-2 rounded-lg text-charcoal-soft hover:text-charcoal hover:bg-charcoal/5 transition"
                                 aria-label="Cancel edit"
                               >
                                 <X className="w-4 h-4" />
                               </button>
                               <button
                                 onClick={() => saveEdit(r)}
-                                className="p-2 rounded-lg text-emerald-400 hover:bg-emerald-400/10 transition"
+                                className="p-2 rounded-lg text-sage-deep hover:bg-sage-light transition"
                                 aria-label="Save edit"
                               >
                                 <Check className="w-4 h-4" />
@@ -160,17 +158,17 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
                           </div>
                         ) : deletingId === r.id ? (
                           <div className="flex items-center justify-between gap-3">
-                            <p className="text-sm text-slate-300">Delete this reflection?</p>
+                            <p className="text-sm text-charcoal-soft">Delete this reflection?</p>
                             <div className="flex gap-2">
                               <button
                                 onClick={() => setDeletingId(null)}
-                                className="text-xs font-medium text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10 transition"
+                                className="text-xs font-medium text-charcoal-soft hover:text-charcoal px-2 py-1 rounded-lg hover:bg-charcoal/5 transition"
                               >
                                 Keep
                               </button>
                               <button
                                 onClick={() => remove(r.id)}
-                                className="text-xs font-medium text-red-400 hover:text-red-300 px-2 py-1 rounded-lg hover:bg-red-400/10 transition"
+                                className="text-xs font-medium text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition"
                               >
                                 Delete
                               </button>
@@ -178,13 +176,13 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
                           </div>
                         ) : (
                           <>
-                            <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+                            <p className="text-sm text-charcoal leading-relaxed whitespace-pre-wrap">
                               {r.content}
                             </p>
                             <div className="flex items-center justify-between mt-3">
                               {area ? (
                                 <span
-                                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs"
+                                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
                                   style={{
                                     backgroundColor: `${area.color}22`,
                                     color: area.color,
@@ -203,14 +201,14 @@ export default function Timeline({ reflections, areas, onDataChanged }: Timeline
                                     setEditText(r.content);
                                     setEditArea(r.area_id ?? '');
                                   }}
-                                  className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition"
+                                  className="p-1.5 rounded-lg text-charcoal-soft hover:text-charcoal hover:bg-charcoal/5 transition"
                                   aria-label="Edit reflection"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   onClick={() => setDeletingId(r.id)}
-                                  className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-400/10 transition"
+                                  className="p-1.5 rounded-lg text-charcoal-soft hover:text-red-600 hover:bg-red-50 transition"
                                   aria-label="Delete reflection"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -248,8 +246,8 @@ function FilterChip({
       onClick={onClick}
       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition border ${
         active
-          ? 'text-slate-950 bg-gradient-to-r from-amber-400 to-orange-500 border-transparent'
-          : 'text-slate-400 border-white/10 bg-white/5 hover:text-white hover:border-white/20'
+          ? 'text-cream bg-terracotta border-terracotta shadow-sm'
+          : 'text-charcoal-soft border-charcoal/15 bg-cream hover:text-charcoal hover:border-charcoal/30'
       }`}
       style={!active && color ? { color, borderColor: `${color}44`, backgroundColor: `${color}14` } : undefined}
     >

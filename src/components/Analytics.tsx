@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { todayISO, type Milestone, type PrepArea, type Reflection } from '@/lib/types';
-import { Trophy, Target, Plus, X, CheckCircle2, Circle } from 'lucide-react';
+import { goalProgressPct, todayISO, type Goal, type GoalUpdate, type Milestone, type PrepArea, type Reflection } from '@/lib/types';
+import { Card, ProgressBar } from '@/components/ui';
+import { Trophy, Target, Plus, X, CheckCircle2, Circle, Zap } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 interface AnalyticsProps {
   reflections: Reflection[];
   areas: PrepArea[];
   milestones: Milestone[];
+  goals: Goal[];
+  goalUpdates: GoalUpdate[];
   onDataChanged: () => void;
 }
 
-export default function Analytics({ reflections, areas, milestones, onDataChanged }: AnalyticsProps) {
+export default function Analytics({ reflections, areas, milestones, goals, goalUpdates, onDataChanged }: AnalyticsProps) {
   const stats = useMemo(() => {
     const dates = new Set(reflections.map((r) => r.entry_date));
     const sorted = [...dates].sort();
@@ -64,12 +67,18 @@ export default function Analytics({ reflections, areas, milestones, onDataChange
 
   const weekDelta = stats.thisWeek - stats.prevWeek;
 
+  const goalProgress = useMemo(
+    () =>
+      goals
+        .map((g) => ({ goal: g, pct: goalProgressPct(g) }))
+        .sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))
+        .slice(0, 6),
+    [goals]
+  );
+
   const addMilestone = async (title: string) => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user || !title.trim()) return;
-    await supabase.from('milestones').insert({ user_id: user.id, title: title.trim() });
+    if (!title.trim()) return;
+    await supabase.from('milestones').insert({ title: title.trim() });
     onDataChanged();
   };
 
@@ -89,13 +98,13 @@ export default function Analytics({ reflections, areas, milestones, onDataChange
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label="Total reflections" value={stats.total} accent="from-amber-400/20 to-orange-500/20" />
-        <StatCard label="Active days" value={stats.activeDays} accent="from-sky-400/20 to-blue-500/20" />
+        <StatCard label="Total reflections" value={stats.total} accent="bg-peach/50" />
+        <StatCard label="Active days" value={stats.activeDays} accent="bg-lavender/40" />
         <StatCard
           label="Current streak"
           value={stats.streak}
           suffix={stats.streak === 1 ? 'day' : 'days'}
-          accent="from-emerald-400/20 to-green-500/20"
+          accent="bg-sage-light/70"
         />
         <StatCard
           label="This week"
@@ -103,17 +112,17 @@ export default function Analytics({ reflections, areas, milestones, onDataChange
           suffix={
             weekDelta === 0 ? 'same as last week' : `${weekDelta > 0 ? '+' : ''}${weekDelta} vs last week`
           }
-          accent="from-pink-400/20 to-rose-500/20"
+          accent="bg-beige"
         />
       </div>
 
       {reflections.length > 0 && (
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
-          <h3 className="text-sm font-semibold text-white mb-1">Daily trend — last 4 weeks</h3>
-          <p className="text-xs text-slate-500 mb-4">
+        <Card className="p-6">
+          <h3 className="text-sm font-semibold text-charcoal mb-1">Daily trend — last 4 weeks</h3>
+          <p className="text-xs text-charcoal-light mb-4">
             Each square is a day. Darker means more reflections that day.
           </p>
-          <div className="grid grid-cols-14 sm:grid-cols-28 gap-1.5 [grid-template-columns:repeat(14,minmax(0,1fr))] sm:[grid-template-columns:repeat(28,minmax(0,1fr))]">
+          <div className="grid gap-1.5 [grid-template-columns:repeat(14,minmax(0,1fr))] sm:[grid-template-columns:repeat(28,minmax(0,1fr))]">
             {stats.last28.map((d, i) => (
               <motion.div
                 key={d.iso}
@@ -125,20 +134,49 @@ export default function Analytics({ reflections, areas, milestones, onDataChange
                 style={{
                   backgroundColor:
                     d.count === 0
-                      ? 'rgba(255,255,255,0.06)'
+                      ? 'rgba(57,56,50,0.06)'
                       : d.count === 1
-                        ? 'rgba(251,191,36,0.45)'
-                        : 'rgba(251,191,36,0.9)',
+                        ? 'rgba(217,154,124,0.55)'
+                        : 'rgba(168,95,60,0.85)',
                 }}
               />
             ))}
           </div>
-        </div>
+        </Card>
+      )}
+
+      {goalProgress.length > 0 && (
+        <Card className="p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Target className="w-4 h-4 text-terracotta-deep" />
+            <h3 className="text-sm font-semibold text-charcoal">Quantitative goal progress</h3>
+          </div>
+          <div className="space-y-4">
+            {goalProgress.map(({ goal, pct }) => (
+              <div key={goal.id}>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-charcoal font-medium">{goal.title}</span>
+                  <span className="text-charcoal-soft">
+                    {pct !== null
+                      ? `${Math.round(pct)}% · ${goal.current_amount}/${goal.target_amount} ${goal.unit ?? ''}`
+                      : goal.status === 'completed'
+                        ? 'Completed'
+                        : 'No target set'}
+                  </span>
+                </div>
+                <ProgressBar pct={pct ?? 0} color={goal.status === 'completed' ? '#6F8467' : '#D99A7C'} />
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-charcoal-light">
+            Percentages come only from goals with a measurable target — nothing here is estimated.
+          </p>
+        </Card>
       )}
 
       {areas.length > 0 && stats.total > 0 && (
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
-          <h3 className="text-sm font-semibold text-white mb-4">Activity across your areas</h3>
+        <Card className="p-6">
+          <h3 className="text-sm font-semibold text-charcoal mb-4">Activity across your areas</h3>
           <div className="space-y-3">
             {areas.map((a) => {
               const count = stats.byArea.get(a.id) ?? 0;
@@ -146,34 +184,26 @@ export default function Analytics({ reflections, areas, milestones, onDataChange
               return (
                 <div key={a.id}>
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="text-slate-300">{a.name}</span>
-                    <span className="text-slate-500">
+                    <span className="text-charcoal font-medium">{a.name}</span>
+                    <span className="text-charcoal-soft">
                       {count} reflection{count === 1 ? '' : 's'}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-white/5 overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${pct}%` }}
-                      transition={{ duration: 0.8, ease: 'easeOut' }}
-                      className="h-full rounded-full"
-                      style={{ backgroundColor: a.color }}
-                    />
-                  </div>
+                  <ProgressBar pct={pct} color={a.color} />
                 </div>
               );
             })}
           </div>
-        </div>
+        </Card>
       )}
 
-      <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+      <Card className="p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Trophy className="w-4 h-4 text-amber-400" />
-          <h3 className="text-sm font-semibold text-white">Personal milestones</h3>
+          <Trophy className="w-4 h-4 text-terracotta-deep" />
+          <h3 className="text-sm font-semibold text-charcoal">Personal milestones</h3>
         </div>
         <MilestoneList milestones={milestones} onToggle={toggleMilestone} onRemove={removeMilestone} onAdd={addMilestone} />
-      </div>
+      </Card>
     </div>
   );
 }
@@ -193,11 +223,11 @@ function StatCard({
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`rounded-2xl border border-white/10 bg-gradient-to-br ${accent} p-4 sm:p-5`}
+      className={`rounded-2xl border border-charcoal/10 shadow-card p-4 sm:p-5 ${accent}`}
     >
-      <p className="text-2xl sm:text-3xl font-extrabold text-white">{value}</p>
-      <p className="text-xs text-slate-400 mt-1">{label}</p>
-      {suffix && <p className="text-[11px] text-slate-500 mt-0.5">{suffix}</p>}
+      <p className="text-2xl sm:text-3xl font-extrabold text-charcoal">{value}</p>
+      <p className="text-xs text-charcoal-soft mt-1">{label}</p>
+      {suffix && <p className="text-[11px] text-charcoal-light mt-0.5">{suffix}</p>}
     </motion.div>
   );
 }
@@ -222,21 +252,21 @@ function MilestoneList({
         <motion.div
           key={m.id}
           layout
-          className="group flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3"
+          className="group flex items-center gap-3 rounded-xl bg-ivory border border-charcoal/10 px-4 py-3"
         >
           <button onClick={() => onToggle(m)} aria-label={m.achieved ? 'Mark as not achieved' : 'Mark as achieved'}>
             {m.achieved ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <CheckCircle2 className="w-5 h-5 text-sage-deep" />
             ) : (
-              <Circle className="w-5 h-5 text-slate-500 hover:text-slate-300 transition" />
+              <Circle className="w-5 h-5 text-charcoal-light hover:text-charcoal-soft transition" />
             )}
           </button>
-          <span className={`flex-1 text-sm ${m.achieved ? 'text-slate-500 line-through' : 'text-white'}`}>
+          <span className={`flex-1 text-sm ${m.achieved ? 'text-charcoal-light line-through' : 'text-charcoal'}`}>
             {m.title}
           </span>
           <button
             onClick={() => onRemove(m.id)}
-            className="p-1.5 rounded-lg text-slate-600 opacity-0 group-hover:opacity-100 hover:text-red-400 hover:bg-red-400/10 transition"
+            className="p-1.5 rounded-lg text-charcoal-light opacity-0 group-hover:opacity-100 hover:text-red-600 hover:bg-red-50 transition"
             aria-label="Remove milestone"
           >
             <X className="w-3.5 h-3.5" />
@@ -259,7 +289,7 @@ function MilestoneList({
               if (e.key === 'Escape') setShowInput(false);
             }}
             placeholder="e.g. Finished my first project"
-            className="flex-1 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/60"
+            className="flex-1 rounded-xl bg-ivory border border-charcoal/15 px-3 py-2 text-sm text-charcoal placeholder-charcoal-light focus:outline-none focus:ring-2 focus:ring-terracotta/50"
           />
           <button
             onClick={() => {
@@ -269,7 +299,7 @@ function MilestoneList({
                 setShowInput(false);
               }
             }}
-            className="rounded-xl bg-white/10 hover:bg-white/15 px-3 text-white transition"
+            className="rounded-xl bg-beige border border-charcoal/15 hover:border-charcoal/30 px-3 text-charcoal transition"
             aria-label="Add milestone"
           >
             <Plus className="w-4 h-4" />
@@ -278,9 +308,9 @@ function MilestoneList({
       ) : (
         <button
           onClick={() => setShowInput(true)}
-          className="flex items-center gap-2 text-sm text-slate-400 hover:text-amber-400 transition pt-1"
+          className="flex items-center gap-2 text-sm text-charcoal-soft hover:text-terracotta-deep transition pt-1"
         >
-          <Target className="w-4 h-4" />
+          <Zap className="w-4 h-4" />
           {milestones.length === 0 ? 'Add your first milestone (optional)' : 'Add another'}
         </button>
       )}

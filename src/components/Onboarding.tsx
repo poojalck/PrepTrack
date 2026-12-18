@@ -41,7 +41,6 @@ export default function Onboarding({ onDone }: OnboardingProps) {
     if (areas.length > 0) {
       await supabase.from('prep_areas').insert(
         areas.map((name, i) => ({
-          user_id: user.id,
           name,
           color: nextAreaColor(areas.slice(0, i).map((_, j) => AREA_COLORS[j % AREA_COLORS.length])),
         }))
@@ -52,29 +51,29 @@ export default function Onboarding({ onDone }: OnboardingProps) {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-      <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-gradient-to-br from-amber-400/20 to-orange-500/20 blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-gradient-to-br from-sky-400/20 to-blue-500/20 blur-3xl" />
+      <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-peach blur-3xl opacity-50" />
+      <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-lavender blur-3xl opacity-40" />
 
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="relative w-full max-w-lg bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl"
+        className="relative w-full max-w-lg bg-cream border border-charcoal/10 rounded-2xl p-8 shadow-card"
       >
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-            <Flame className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-terracotta to-peach-deep flex items-center justify-center">
+            <Flame className="w-5 h-5 text-cream" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white">Welcome to PrepTrack</h1>
-            <p className="text-sm text-slate-400">
+            <h1 className="text-xl font-bold text-charcoal">Welcome to PrepTrack</h1>
+            <p className="text-sm text-charcoal-soft">
               Optional setup — you can skip all of this.
             </p>
           </div>
         </div>
 
-        <label htmlFor="aspiration" className="block text-sm font-medium text-slate-300 mb-2">
-          <Sparkles className="w-4 h-4 inline-block mr-1.5 -mt-0.5 text-amber-400" />
+        <label htmlFor="aspiration" className="block text-sm font-medium text-charcoal mb-2">
+          <Sparkles className="w-4 h-4 inline-block mr-1.5 -mt-0.5 text-terracotta-deep" />
           What are you preparing for? (optional)
         </label>
         <input
@@ -83,10 +82,10 @@ export default function Onboarding({ onDone }: OnboardingProps) {
           value={aspiration}
           onChange={(e) => setAspiration(e.target.value)}
           placeholder="e.g. Software engineer, Data analyst, Designer..."
-          className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/60 focus:border-transparent transition"
+          className="w-full rounded-xl bg-ivory border border-charcoal/15 px-4 py-3 text-charcoal placeholder-charcoal-light focus:outline-none focus:ring-2 focus:ring-terracotta/50 focus:border-terracotta transition"
         />
 
-        <label htmlFor="area-name" className="block text-sm font-medium text-slate-300 mt-6 mb-2">
+        <label htmlFor="area-name" className="block text-sm font-medium text-charcoal mt-6 mb-2">
           Add your preparation areas (optional)
         </label>
         <div className="flex gap-2">
@@ -97,12 +96,12 @@ export default function Onboarding({ onDone }: OnboardingProps) {
             onChange={(e) => setNewArea(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addArea())}
             placeholder="e.g. Python, Projects, Financial Analysis..."
-            className="flex-1 rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/60 focus:border-transparent transition"
+            className="flex-1 rounded-xl bg-ivory border border-charcoal/15 px-4 py-2.5 text-charcoal placeholder-charcoal-light focus:outline-none focus:ring-2 focus:ring-terracotta/50 focus:border-terracotta transition"
           />
           <button
             type="button"
             onClick={addArea}
-            className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 px-4 text-white transition"
+            className="rounded-xl bg-beige border border-charcoal/15 hover:border-charcoal/30 px-4 text-charcoal transition"
             aria-label="Add area"
           >
             <Plus className="w-4 h-4" />
@@ -116,7 +115,7 @@ export default function Onboarding({ onDone }: OnboardingProps) {
                 key={name}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm text-white"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium text-charcoal"
                 style={{ backgroundColor: `${AREA_COLORS[i % AREA_COLORS.length]}33`, border: `1px solid ${AREA_COLORS[i % AREA_COLORS.length]}55` }}
               >
                 {name}
@@ -131,7 +130,7 @@ export default function Onboarding({ onDone }: OnboardingProps) {
         <button
           onClick={finish}
           disabled={busy}
-          className="mt-8 w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-3 font-semibold text-slate-950 hover:opacity-90 active:scale-[0.98] transition disabled:opacity-50"
+          className="mt-8 w-full flex items-center justify-center gap-2 rounded-xl bg-terracotta px-4 py-3 font-semibold text-cream hover:bg-terracotta-deep active:scale-[0.98] transition disabled:opacity-50 shadow-sm"
         >
           Start writing reflections
           <ArrowRight className="w-4 h-4" />
@@ -139,7 +138,7 @@ export default function Onboarding({ onDone }: OnboardingProps) {
 
         <button
           onClick={onDone}
-          className="mt-3 w-full text-sm text-slate-500 hover:text-slate-300 transition"
+          className="mt-3 w-full text-sm text-charcoal-light hover:text-charcoal transition"
         >
           Skip setup
         </button>
